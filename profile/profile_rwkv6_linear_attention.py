@@ -1,4 +1,5 @@
-import sys
+import argparse
+from pathlib import Path
 import torch
 from fla.ops.rwkv6.chunk import chunk_rwkv6
 from fla.ops.rwkv6.recurrent_fuse import fused_recurrent_rwkv6
@@ -31,7 +32,11 @@ def hf_rwkv6_linear_attention_cpu(receptance, key, value, time_decay, time_first
 
 
 if __name__ == "__main__":
-    mode = sys.argv[1]
+    parser = argparse.ArgumentParser(description="Capture one RWKV6 forward implementation.")
+    parser.add_argument("mode", choices=("hf", "recurrent", "chunk", "cuda"))
+    parser.add_argument("--output-dir", type=Path, default=Path("rwkv6_profile_output"))
+    args = parser.parse_args()
+    mode = args.mode
     B = 1
     H = 32
     L = 54
@@ -39,16 +44,7 @@ if __name__ == "__main__":
     HIDDEN_SIZE = H * D
     dtype = torch.float32
     
-    if mode == 'hf':
-        profile_path = '/bbuf/rwkv_profile_result/hf/'
-    elif mode == 'recurrent':
-        profile_path = '/bbuf/rwkv_profile_result/recurrent/'
-    elif mode == 'chunk':
-        profile_path = '/bbuf/rwkv_profile_result/chunk/'
-    elif mode == 'cuda':
-        profile_path = '/bbuf/rwkv_profile_result/cuda'
-    else:
-        raise NotImplementedError
+    profile_path = str(args.output_dir / mode)
     with torch.profiler.profile(
         activities=[
             torch.profiler.ProfilerActivity.CPU,
@@ -72,7 +68,7 @@ if __name__ == "__main__":
             if mode == 'hf':
                 o1, state1 = hf_rwkv6_linear_attention_cpu(q, k, v, w, u, state)
             elif mode =='cuda':
-                o2, state2 = rwkv6_cuda_linear_attention(q, k, v, w, u.flatten(), state)
+                o2, state2 = rwkv6_cuda_linear_attention(q, k, v, w, u, state)
             else:
                 batch, seq_length, _ = q.shape
                 num_heads, head_size = u.shape
