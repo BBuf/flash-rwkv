@@ -55,6 +55,10 @@ The driver starts with FP16 q/k/v and FP32 state. The FLA branches cast q/k/v to
 
 Recompute the table locally with `python profile/summarize_traces.py`. To capture a new trace, the [profiling script](profile/profile_rwkv6_linear_attention.py) requires the CUDA extension and an FLA checkout providing the imported RWKV6 APIs. For example, run `python profile/profile_rwkv6_linear_attention.py cuda --output-dir ./traces`.
 
+## Measuring the cost of carrying state
+
+How much work repeats when a 1,024-token prompt is split into 32-token chunks? On one GB300, 32 chained RWKV6 calls took 1,997 µs per sequence versus 1,021 µs for one call. Both outputs and final state matched. [Reproduce the chunk experiment](profile/chunk-timing.md) to compare four chunk sizes, inspect all 64 measurements and separate prompt processing from token generation.
+
 ## Release history
 
 - Released `v0.2.0` on 2024.4.6, supported the RWKV5 model, and providing the `rwkv5_cuda_linear_attention` API.
