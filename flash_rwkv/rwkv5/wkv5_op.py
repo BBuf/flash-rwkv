@@ -53,7 +53,8 @@ class Rwkv5LinearAttention(torch.autograd.Function):
                 dtype=receptance.dtype,
                 memory_format=torch.contiguous_format,
             )
-            state = state.clone()
+            # The CUDA kernel indexes dense [batch, head, value, key] storage.
+            state = state.clone(memory_format=torch.contiguous_format)
             if receptance.dtype == torch.bfloat16:
                 rwkv5_cuda_kernel.forward_bf16(
                     batch,
