@@ -51,6 +51,20 @@ The 12 captures were collected on an NVIDIA A800-SXM4-80GB with batch 1, sequenc
 | [FLA fused recurrent](profile/rwkv6_profile_result/recurrent) | 16 | 125 / 127 / 129 | 127 |
 | [FlashRWKV CUDA](profile/rwkv6_profile_result/cuda) | 7 | 124 / 125 / 124 | 124 |
 
+### Why can 129 µs of kernels span 22.5 ms?
+
+Run `python profile/summarize_traces.py --timeline` for all 12 files. Compare three different quantities in the FLA recurrent captures, in µs.
+
+| Step | Kernel sum | First kernel start to last end | Longest gap between kernels | Host ProfilerStep |
+| ---: | ---: | ---: | ---: | ---: |
+| 1 | 125 | 4,389 | 1,112 | 5,265 |
+| 4 | 127 | 4,043 | 999 | 4,780 |
+| [7](profile/rwkv6_profile_result/recurrent/worker0.1714447661631554849.pt.trace.json) | 129 | 22,522 | 19,734 | 23,250 |
+
+All three steps launch 16 kernels. The last step has almost the same kernel sum, yet the time from the first kernel start to the last end grows more than fivefold relative to step 4. A CPU `aten::log_sigmoid` event overlaps 19,044 µs of that gap. Its nested events cover some of the same time. The overlap locates a place to investigate and cannot establish which operation caused the gap.
+
+The script merges overlapping kernel intervals before measuring coverage and gaps. In these files the union equals the sum. On concurrent streams a sum can count time twice. Gaps mean no recorded kernel in this capture, which leaves room for copies, host work and activity outside the trace. The host step also includes input preparation. To test a hypothesis about submission delays, move random input creation outside the step and time repeated forwards separately from profiling.
+
 The driver starts with FP16 q/k/v and FP32 state. The FLA branches cast q/k/v to FP32 and rearrange them. The archived CUDA trace passed a flattened time-first tensor to the [then-current interface](https://github.com/BBuf/flash-rwkv/blob/31c2989baed5/flash_rwkv/rwkv6/wkv6_op.py). Today's RWKV6 wrapper takes it as `[heads, head_width]`. These numbers describe historical GPU activity during forward. Wall-clock throughput, backward performance and numerical agreement require their own measurements.
 
 Recompute the table locally with `python profile/summarize_traces.py`. To capture a new trace, the [profiling script](profile/profile_rwkv6_linear_attention.py) requires the CUDA extension and an FLA checkout providing the imported RWKV6 APIs. For example, run `python profile/profile_rwkv6_linear_attention.py cuda --output-dir ./traces`.
