@@ -24,7 +24,7 @@ def load_wkv6_cuda_kernel():
             f"-D_N_={64}",
             ]
         rwkv6_cuda_kernel = load_kernel(
-            name="flash_rwkv_5",
+            name="flash_rwkv_6",
             sources=cuda_sources,
             verbose=True,
             extra_cuda_cflags=flags,
@@ -50,7 +50,8 @@ class Rwkv6LinearAttention(torch.autograd.Function):
                 dtype=receptance.dtype,
                 memory_format=torch.contiguous_format,
             )
-            state = state.clone()
+            # The CUDA kernel indexes dense [batch, head, value, key] storage.
+            state = state.clone(memory_format=torch.contiguous_format)
             if receptance.dtype == torch.bfloat16:
                 rwkv6_cuda_kernel.forward_bf16(
                     batch,

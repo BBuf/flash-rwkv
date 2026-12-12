@@ -1,0 +1,49 @@
+NVIDIA GB300 / driver 590.48.01 / PyTorch 2.15.0+cu134 / NVCC 13.4.59
+Same tests/test_batch_state.py against both checkouts. Compiler output and tracebacks omitted.
+
+13a4879373cbed2e2e69a40bb23fb21ddff62d53
+FAIL: test_nonzero_state (__main__.BatchStateTest.test_nonzero_state) (generation=5, dtype=torch.float32, batch=3, transposed=False)
+Mismatched elements: 16384 / 24576 (66.7%)
+Greatest absolute difference: 3.8408379554748535 at index (1, 0, 4, 44) (up to 2e-06 allowed)
+FAIL: test_nonzero_state (__main__.BatchStateTest.test_nonzero_state) (generation=5, dtype=torch.float32, batch=3, transposed=True)
+Mismatched elements: 24479 / 24576 (99.6%)
+Greatest absolute difference: 3.854294776916504 at index (1, 0, 44, 4) (up to 2e-06 allowed)
+FAIL: test_nonzero_state (__main__.BatchStateTest.test_nonzero_state) (generation=5, dtype=torch.float16, batch=3, transposed=False)
+Mismatched elements: 19559 / 24576 (79.6%)
+Greatest absolute difference: 3.8408329486846924 at index (1, 0, 4, 44) (up to 2e-06 allowed)
+FAIL: test_nonzero_state (__main__.BatchStateTest.test_nonzero_state) (generation=5, dtype=torch.float16, batch=3, transposed=True)
+Mismatched elements: 24448 / 24576 (99.5%)
+Greatest absolute difference: 3.8543007373809814 at index (1, 0, 44, 4) (up to 2e-06 allowed)
+FAIL: test_nonzero_state (__main__.BatchStateTest.test_nonzero_state) (generation=5, dtype=torch.bfloat16, batch=3, transposed=False)
+Mismatched elements: 16384 / 24576 (66.7%)
+Greatest absolute difference: 3.840841770172119 at index (1, 0, 4, 44) (up to 2e-06 allowed)
+FAIL: test_nonzero_state (__main__.BatchStateTest.test_nonzero_state) (generation=5, dtype=torch.bfloat16, batch=3, transposed=True)
+Mismatched elements: 24448 / 24576 (99.5%)
+Greatest absolute difference: 3.854290246963501 at index (1, 0, 44, 4) (up to 2e-06 allowed)
+FAIL: test_nonzero_state (__main__.BatchStateTest.test_nonzero_state) (generation=6, dtype=torch.float32, batch=3, transposed=False)
+Mismatched elements: 23690 / 24576 (96.4%)
+Greatest absolute difference: 3.8620166778564453 at index (1, 0, 4, 44) (up to 2e-06 allowed)
+FAIL: test_nonzero_state (__main__.BatchStateTest.test_nonzero_state) (generation=6, dtype=torch.float32, batch=3, transposed=True)
+Mismatched elements: 24568 / 24576 (100.0%)
+Greatest absolute difference: 3.8544249534606934 at index (1, 0, 44, 4) (up to 2e-06 allowed)
+FAIL: test_nonzero_state (__main__.BatchStateTest.test_nonzero_state) (generation=6, dtype=torch.float16, batch=3, transposed=False)
+Mismatched elements: 16384 / 24576 (66.7%)
+Greatest absolute difference: 3.8620128631591797 at index (1, 0, 4, 44) (up to 2e-06 allowed)
+FAIL: test_nonzero_state (__main__.BatchStateTest.test_nonzero_state) (generation=6, dtype=torch.float16, batch=3, transposed=True)
+Mismatched elements: 24544 / 24576 (99.9%)
+Greatest absolute difference: 3.854430913925171 at index (1, 0, 44, 4) (up to 2e-06 allowed)
+FAIL: test_nonzero_state (__main__.BatchStateTest.test_nonzero_state) (generation=6, dtype=torch.bfloat16, batch=3, transposed=False)
+Mismatched elements: 24305 / 24576 (98.9%)
+Greatest absolute difference: 3.862020969390869 at index (1, 0, 4, 44) (up to 2e-06 allowed)
+FAIL: test_nonzero_state (__main__.BatchStateTest.test_nonzero_state) (generation=6, dtype=torch.bfloat16, batch=3, transposed=True)
+Mismatched elements: 24455 / 24576 (99.5%)
+Greatest absolute difference: 3.8544206619262695 at index (1, 0, 44, 4) (up to 2e-06 allowed)
+Ran 1 test in 2.509s
+FAILED (failures=12)
+
+With the batch-state fix
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.786s
+
+OK

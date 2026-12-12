@@ -28,6 +28,16 @@ state = torch.zeros(1, 32, 64, 64, device="cuda")
 out, next_state = rwkv6_cuda_linear_attention(q, k, v, w, u, state)
 ```
 
+### Continuing a sequence across calls
+
+Use the FP32 state returned by the previous call directly. Both CUDA operators store it as `[batch, head, value, key]`. The [RWKV6 reference loop](tests/test_rwkv6_linear_attention.py) uses `[batch, head, key, value]` instead. Transpose its last two dimensions when converting between those representations. The dimensions are both 64, so a shape check alone cannot detect this mistake.
+
+For a batch of 3 and 2 heads, the six CUDA blocks must access six distinct 64 × 64 matrices. Indexing by head alone made blocks 0, 2 and 4 overwrite the same matrix while leaving the corresponding states in batches 1 and 2 untouched. A single sequence with zero initial state misses this bug.
+
+Run `PYTHONPATH=. python tests/test_batch_state.py` from this checkout to test both generations against an independent PyTorch recurrence, including nonzero input state and a 3 + 3 + 1 split. The test checks output and final state, verifies that the input state stays unchanged, and requires the split and unsplit results to agree exactly. No model or FLA installation is needed.
+
+On one NVIDIA GB300 with PyTorch 2.15.0+cu134 and NVCC 13.4.59, all six batch-1 cases passed on both revisions. All twelve batch-3 cases failed on [13a4879](https://github.com/BBuf/flash-rwkv/commit/13a4879373cbed2e2e69a40bb23fb21ddff62d53) and passed with the fix. This covers FP32, FP16 and BF16 inputs with contiguous or transposed batch-3 state. [Test output excerpts](tests/batch-state-gb300.txt) cover forward only. Use the source checkout for this fix, as these results do not describe a package release.
+
 ## Read the archived RWKV6 forward traces
 
 ![Median GPU kernel-duration sums for the PyTorch loop, FLA chunk, FLA recurrent and FlashRWKV on an A800](profile/rwkv6-forward.png)
